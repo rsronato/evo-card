@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Profile</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0d0d0d;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Cover photo area */
+    .cover-photo {
+      width: 100%;
+      height: 220px;
+      background: url('img/cover.jpg') center center / cover no-repeat;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-photo::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.15) 0%,
+        rgba(0,0,0,0.0) 40%,
+        rgba(0,0,0,0.55) 100%
+      );
+    }
+
+    .cover-photo .cover-text {
+      position: absolute;
+      bottom: 14px;
+      right: 18px;
+      font-size: 10px;
+      color: rgba(230,57,80,0.45);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* Edit cover button */
+    .edit-cover-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(230,57,80,0.3);
+      color: #e63950;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Profile picture wrapper */
+    .profile-picture-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-top: -52px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .profile-picture-ring {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e63950, #a0001f, #e63950);
+      padding: 3px;
+      box-shadow: 0 0 24px rgba(230,57,80,0.45), 0 6px 20px rgba(0,0,0,0.7);
+    }
+
+    .profile-picture-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #2a0a0e, #1a0508);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 3px solid #111;
+    }
+
+    .profile-picture-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .profile-picture-inner .avatar-placeholder {
+      font-size: 42px;
+      color: #e63950;
+    }
+
+    /* Online badge */
+    .online-badge {
+      position: absolute;
+      bottom: 6px;
+      right: calc(50% - 52px + 4px);
+      width: 16px;
+      height: 16px;
+      background: #4caf50;
+      border-radius: 50%;
+      border: 2.5px solid #111;
+      z-index: 6;
+    }
+
+    /* Edit profile button (camera icon) */
+    .edit-avatar-btn {
+      position: absolute;
+      bottom: 4px;
+      left: calc(50% + 18px);
+      width: 26px;
+      height: 26px;
+      background: #e63950;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #111;
+      cursor: pointer;
+      z-index: 6;
+    }
+
+    .edit-avatar-btn i {
+      font-size: 11px;
+      color: #fff;
+    }
+
+    /* Profile info */
+    .profile-info {
+      text-align: center;
+      padding: 12px 20px 4px;
+    }
+
+    .profile-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .profile-title {
+      font-size: 12px;
+      color: #e63950;
+      margin-top: 3px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .profile-location {
+      font-size: 12px;
+      color: #888;
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .profile-location i {
+      color: #e63950;
+      font-size: 11px;
+    }
+
+    /* Stats row */
+    /* Action buttons row */
+    .action-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 16px auto;
+      max-width: 680px;
+      padding: 0 24px;
+    }
+
+    .action-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 8px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .action-btn:hover {
+      border-color: #e63950;
+      background: #1e0a0d;
+      transform: translateY(-2px);
+    }
+
+    .action-btn .action-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(230,57,80,0.1);
+      border: 1px solid rgba(230,57,80,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .action-btn .action-icon i {
+      font-size: 17px;
+      color: #e63950;
+    }
+
+    .action-btn .action-label {
+      font-size: 11px;
+      color: #888;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Section */
+    .section {
+      padding: 0 24px;
+      margin-bottom: 20px;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .section-title {
+      font-size: 11px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    /* Contact cards */
+    .contact-card {
+      display: flex;
+      align-items: center;
+      background: #1a1a1a;
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 8px;
+      border: 1px solid #232323;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .contact-card:hover {
+      border-color: #e63950;
+      background: #1e0a0d;
+    }
+
+    .contact-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .contact-icon.yellow {
+      background: rgba(230,57,80,0.12);
+    }
+
+    .contact-icon i {
+      font-size: 17px;
+    }
+
+    .contact-icon.yellow i {
+      color: #e63950;
+    }
+
+    .contact-details {
+      flex: 1;
+    }
+
+    .contact-label {
+      font-size: 10px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .contact-value {
+      font-size: 14px;
+      color: #ffffff;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .contact-arrow {
+      color: #444;
+      font-size: 13px;
+    }
+
+    /* Social links */
+    .social-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .social-card {
+      border-radius: 14px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+
+    .social-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .social-card.facebook {
+      background: #0e1a2f;
+      border-color: #1a3a6e;
+    }
+
+    .social-card.instagram {
+      background: #1f0d1a;
+      border-color: #5c1a40;
+    }
+
+    .social-card.tiktok {
+      background: #0d1a1f;
+      border-color: #006e6e;
+    }
+
+    .social-icon-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .social-card.facebook .social-icon-wrap {
+      background: rgba(24,119,242,0.18);
+    }
+
+    .social-card.instagram .social-icon-wrap {
+      background: rgba(225,48,108,0.18);
+    }
+
+    .social-card.tiktok .social-icon-wrap {
+      background: rgba(0,242,234,0.12);
+    }
+
+    .social-card.facebook .social-icon-wrap i { color: #4a90f5; font-size: 20px; }
+    .social-card.instagram .social-icon-wrap i { font-size: 20px; color: #e1306c; }
+    .social-card.tiktok .social-icon-wrap i { font-size: 20px; color: #00f2ea; }
+
+    .social-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #aaa;
+      letter-spacing: 0.3px;
+    }
+
+    .social-handle {
+      font-size: 10px;
+      color: #555;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: #1e1e1e;
+      margin: 4px auto 16px;
+      max-width: 680px;
+      padding: 0 24px;
+    }
+
+    /* Edit Profile Button */
+    .edit-profile-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 14px auto 4px;
+      padding: 10px 28px;
+      background: #e63950;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 18px rgba(230,57,80,0.35);
+    }
+
+    .edit-profile-btn:hover {
+      background: #ff4d65;
+      transform: translateY(-1px);
+    }
+
+    .edit-profile-btn i {
+      font-size: 13px;
+    }
+
+    /* Modal overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    /* Modal box */
+    .modal {
+      background: #161616;
+      border: 1px solid #2a2a2a;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      scrollbar-width: none;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.8), 0 0 40px rgba(230,57,80,0.06);
+      animation: modalIn 0.25s ease;
+    }
+
+    .modal::-webkit-scrollbar { display: none; }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #222;
+      position: sticky;
+      top: 0;
+      background: #161616;
+      z-index: 2;
+      border-radius: 24px 24px 0 0;
+    }
+
+    .modal-header h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      background: #222;
+      border: none;
+      border-radius: 50%;
+      color: #aaa;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .modal-close:hover {
+      background: #e63950;
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 20px 24px 24px;
+    }
+
+    /* Avatar edit row inside modal */
+    .modal-avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: #1a1a1a;
+      border-radius: 16px;
+      border: 1px solid #252525;
+    }
+
+    .modal-avatar-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid #e63950;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .modal-avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-avatar-info {
+      flex: 1;
+    }
+
+    .modal-avatar-info p {
+      font-size: 13px;
+      color: #fff;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .modal-avatar-info span {
+      font-size: 11px;
+      color: #666;
+    }
+
+    .modal-avatar-btn {
+      padding: 8px 16px;
+      background: rgba(230,57,80,0.1);
+      border: 1px solid rgba(230,57,80,0.3);
+      color: #e63950;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .modal-avatar-btn:hover {
+      background: rgba(230,57,80,0.2);
+    }
+
+    /* Form group */
+    .form-section-label {
+      font-size: 10px;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+      margin: 20px 0 10px;
+    }
+
+    .form-section-label:first-of-type {
+      margin-top: 0;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 10px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    .form-group .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-group .input-icon {
+      position: absolute;
+      left: 14px;
+      color: #e63950;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .form-group input {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 12px 14px 12px 42px;
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: #e63950;
+      background: #1e0a0d;
+    }
+
+    .form-group input::placeholder {
+      color: #444;
+    }
+
+    /* Social icon colors in form */
+    .form-group .icon-fb  { color: #4a90f5; }
+    .form-group .icon-ig  { color: #e1306c; }
+    .form-group .icon-tt  { color: #00f2ea; }
+
+    /* Modal footer */
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      padding: 16px 24px 24px;
+      border-top: 1px solid #222;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      background: #1e1e1e;
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      color: #aaa;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-cancel:hover { background: #262626; }
+
+    .btn-save {
+      flex: 2;
+      padding: 12px;
+      background: #e63950;
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 16px rgba(230,57,80,0.35);
+    }
+
+    .btn-save:hover {
+      background: #ff4d65;
+      transform: translateY(-1px);
+    }
+
+    /* Site logo footer */
+    .site-logo-footer {
+      text-align: center;
+      padding: 28px 20px 36px;
+      border-top: 1px solid #1a1a1a;
+      margin-top: 10px;
+    }
+
+    .site-logo-footer .logo-text {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .site-logo-footer .logo-text span {
+      color: #e63950;
+    }
+
+    .site-logo-footer .logo-tagline {
+      font-size: 10px;
+      color: #444;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #e63950;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 2000;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Scrollable content */
+    .scroll-content {
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .scroll-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Falling hearts canvas */
+    #hearts-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .scroll-content {
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+    <!-- Scrollable Content -->
+    <div class="scroll-content">
+
+      <!-- Cover Photo -->
+      <div class="cover-photo">
+        <div class="cover-text">Profile</div>
+        <div class="edit-cover-btn" style="display:none;">
+          <i class="fa fa-camera"></i> Edit Cover
+        </div>
+      </div>
+
+      <!-- Profile Picture -->
+      <div class="profile-picture-wrapper">
+        <div class="profile-picture-ring">
+          <div class="profile-picture-inner">
+            <img src="img/profile.jpg" alt="Profile Photo" />
+          </div>
+        </div>
+        <div class="edit-avatar-btn">
+          <i class="fa fa-camera"></i>
+        </div>
+      </div>
+
+      <!-- Profile Info -->
+      <div class="profile-info">
+        <div class="profile-name" id="display-name">Rev Ronato</div>
+        <div class="profile-title" id="display-title">💼 Boyfriend Application — Open Position</div>
+        <div class="profile-title" style="font-size:12px; opacity:0.7; margin-top:2px;">Sr. Frontend Web Developer</div>
+        <div class="profile-location">
+          <i class="fa fa-location-dot"></i>
+          <span id="display-location">Dasmariñas, Cavite</span>
+        </div>
+        <!-- Quote -->
+        <div style="margin-top:14px; padding:12px 16px; background:rgba(230,57,80,0.07); border-left:3px solid #e63950; border-radius:8px; font-size:13px; color:#d4d4d4; font-style:italic; line-height:1.6;">
+          "Hindi ako ang pinakamagandang chapter sa iyong buhay, pero sisiguraduhin kong hindi ka magsisisi na pinili mo ako." 💛
+        </div>
+      </div>
+
+      <!-- Edit Profile Button -->
+      <div style="text-align:center; display:none;">
+        <button class="edit-profile-btn" onclick="openModal()">
+          <i class="fa fa-pen"></i> Edit Profile
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-row">
+
+        <!-- Phone -->
+        <a class="action-btn" href="tel:+639524589463">
+          <div class="action-icon">
+            <i class="fa fa-phone"></i>
+          </div>
+          <span class="action-label">Call</span>
+        </a>
+
+        <!-- Message -->
+        <a class="action-btn" href="sms:+639524589463">
+          <div class="action-icon">
+            <i class="fa fa-message"></i>
+          </div>
+          <span class="action-label">Message</span>
+        </a>
+
+        <!-- Email -->
+        <a class="action-btn" href="mailto:revronato@gmail.com">
+          <div class="action-icon">
+            <i class="fa fa-envelope"></i>
+          </div>
+          <span class="action-label">Email</span>
+        </a>
+
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Contact Details -->
+      <div class="section">
+        <div class="section-title">📋 Applicant Info</div>
+
+        <!-- Name -->
+        <div class="contact-card">
+          <div class="contact-icon yellow">
+            <i class="fa fa-id-card"></i>
+          </div>
+          <div class="contact-details">
+            <div class="contact-label">Full Name</div>
+            <div class="contact-value" id="display-fullname">Rev Ronato</div>
+          </div>
+          <i class="fa fa-chevron-right contact-arrow"></i>
+        </div>
+
+        <!-- Phone -->
+        <div class="contact-card">
+          <div class="contact-icon yellow">
+            <i class="fa fa-phone"></i>
+          </div>
+          <div class="contact-details">
+            <div class="contact-label">Available 24/7 At</div>
+            <div class="contact-value" id="display-phone">+63 952 458 9463</div>
+          </div>
+          <i class="fa fa-chevron-right contact-arrow"></i>
+        </div>
+
+        <!-- Email -->
+        <div class="contact-card">
+          <div class="contact-icon yellow">
+            <i class="fa fa-envelope"></i>
+          </div>
+          <div class="contact-details">
+            <div class="contact-label">Send Your Heart To</div>
+            <div class="contact-value" id="display-email">alex@dubicars.com</div>
+          </div>
+          <i class="fa fa-chevron-right contact-arrow"></i>
+        </div>
+
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Qualifications Section -->
+      <div class="section">
+        <div class="section-title">✅ Qualifications</div>
+
+        <div class="contact-card">
+          <div class="contact-icon yellow"><i class="fa fa-heart"></i></div>
+          <div class="contact-details">
+            <div class="contact-label">Loyalty Level</div>
+            <div class="contact-value">100% — Hindi nag-eexplore</div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon yellow"><i class="fa fa-utensils"></i></div>
+          <div class="contact-details">
+            <div class="contact-label">Date Night Skills</div>
+            <div class="contact-value">Laging may planong ready</div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon yellow"><i class="fa fa-shield-halved"></i></div>
+          <div class="contact-details">
+            <div class="contact-label">Protector Mode</div>
+            <div class="contact-value">Always ON 🛡️</div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon yellow"><i class="fa fa-face-smile"></i></div>
+          <div class="contact-details">
+            <div class="contact-label">Pagiging Makulit</div>
+            <div class="contact-value">Just the right amount 😏</div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon yellow"><i class="fa fa-moon"></i></div>
+          <div class="contact-details">
+            <div class="contact-label">Good Night Texts</div>
+            <div class="contact-value">Guaranteed every night 🌙</div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon yellow"><i class="fa fa-heart-crack"></i></div>
+          <div class="contact-details">
+            <div class="contact-label">Itsura</div>
+            <div class="contact-value">Hindi pogi, pero mamahalin ka hanggang dulo ❤️</div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon yellow"><i class="fa fa-child-reaching"></i></div>
+          <div class="contact-details">
+            <div class="contact-label">Status</div>
+            <div class="contact-value">Proud Single Dad 👨‍👧 — Responsable & Mapagmahal</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Social Links -->
+      <div class="section">
+        <div class="section-title">📱 Find Me Here (Para Di Ka Mawala)</div>
+        <div class="social-grid">
+
+          <!-- Facebook -->
+          <a class="social-card facebook" href="https://www.facebook.com/evo.ronato" id="link-facebook">
+            <div class="social-icon-wrap">
+              <i class="fab fa-facebook-f"></i>
+            </div>
+            <div class="social-name">Facebook</div>
+            <div class="social-handle" id="display-facebook">@evo.ronato</div>
+          </a>
+
+          <!-- Instagram -->
+          <a class="social-card instagram" href="https://www.instagram.com/evoronato" id="link-instagram">
+            <div class="social-icon-wrap">
+              <i class="fab fa-instagram"></i>
+            </div>
+            <div class="social-name">Instagram</div>
+            <div class="social-handle" id="display-instagram">@evoronato</div>
+          </a>
+
+          <!-- TikTok -->
+          <a class="social-card tiktok" href="https://www.tiktok.com/@evo13929?_r=1&_t=ZS-96VTtoHAX7U" id="link-tiktok">
+            <div class="social-icon-wrap">
+              <i class="fab fa-tiktok"></i>
+            </div>
+            <div class="social-name">TikTok</div>
+            <div class="social-handle" id="display-tiktok">@evo13929</div>
+          </a>
+
+        </div>
+      </div>
+
+      <!-- Bottom Logo -->
+      <div class="site-logo-footer">
+        <div class="logo-text">mayibeyour<span>&#10084;</span>.com</div>
+        <div class="logo-tagline">Certified Boyfriend Material ✅</div>
+      </div>
+
+    </div><!-- end scroll-content -->
+
+    <!-- ══════════════ EDIT PROFILE MODAL ══════════════ -->
+    <div class="modal-overlay" id="editModal">
+      <div class="modal">
+
+        <!-- Header -->
+        <div class="modal-header">
+          <h2><i class="fa fa-pen" style="color:#c8dc1e;margin-right:8px;font-size:14px;"></i>Edit Profile</h2>
+          <button class="modal-close" onclick="closeModal()"><i class="fa fa-xmark"></i></button>
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body">
+
+          <!-- Avatar preview -->
+          <div class="modal-avatar-row">
+            <div class="modal-avatar-preview">
+              <img src="img/profile.jpg" alt="Avatar" id="modal-avatar-img" />
+            </div>
+            <div class="modal-avatar-info">
+              <p>Profile Photo</p>
+              <span>JPG, PNG · Max 5MB</span>
+            </div>
+            <button class="modal-avatar-btn"><i class="fa fa-arrow-up-from-bracket" style="margin-right:5px;"></i>Upload</button>
+          </div>
+
+          <!-- Personal Info -->
+          <div class="form-section-label">Personal Info</div>
+
+          <div class="form-group">
+            <label>Full Name</label>
+            <div class="input-wrap">
+              <i class="fa fa-id-card input-icon"></i>
+              <input type="text" id="input-name" placeholder="Your full name" value="Rev Ronato" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Title / Role</label>
+            <div class="input-wrap">
+              <i class="fa fa-briefcase input-icon"></i>
+              <input type="text" id="input-title" placeholder="e.g. Car Enthusiast & Dealer" value="Sr. Frontend Web Developer" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Location</label>
+            <div class="input-wrap">
+              <i class="fa fa-location-dot input-icon"></i>
+              <input type="text" id="input-location" placeholder="City, Country" value="Dubai, United Arab Emirates" />
+            </div>
+          </div>
+
+          <!-- Contact -->
+          <div class="form-section-label">Contact Details</div>
+
+          <div class="form-group">
+            <label>Contact Number</label>
+            <div class="input-wrap">
+              <i class="fa fa-phone input-icon"></i>
+              <input type="tel" id="input-phone" placeholder="+971 50 000 0000" value="+971 50 123 4567" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-wrap">
+              <i class="fa fa-envelope input-icon"></i>
+              <input type="email" id="input-email" placeholder="you@example.com" value="alex@dubicars.com" />
+            </div>
+          </div>
+
+          <!-- Social Links -->
+          <div class="form-section-label">Social Links</div>
+
+          <div class="form-group">
+            <label>Facebook</label>
+            <div class="input-wrap">
+              <i class="fab fa-facebook-f input-icon icon-fb"></i>
+              <input type="text" id="input-facebook" placeholder="@username or URL" value="@alexjohnson" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Instagram</label>
+            <div class="input-wrap">
+              <i class="fab fa-instagram input-icon icon-ig"></i>
+              <input type="text" id="input-instagram" placeholder="@username or URL" value="@alex.j" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>TikTok</label>
+            <div class="input-wrap">
+              <i class="fab fa-tiktok input-icon icon-tt"></i>
+              <input type="text" id="input-tiktok" placeholder="@username or URL" value="@alexj_cars" />
+            </div>
+          </div>
+
+        </div><!-- end modal-body -->
+
+        <!-- Footer -->
+        <div class="modal-footer">
+          <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button class="btn-save" onclick="saveProfile()"><i class="fa fa-check" style="margin-right:6px;"></i>Save Changes</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"><i class="fa fa-check" style="margin-right:6px;"></i>Profile updated!</div>
+
+    <!-- ══════════════ JAVASCRIPT ══════════════ -->
+    <script>
+      function openModal() {
+        document.getElementById('editModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        document.getElementById('editModal').classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      // Close on overlay click
+      document.getElementById('editModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+      });
+
+      function saveProfile() {
+        const name     = document.getElementById('input-name').value.trim();
+        const title    = document.getElementById('input-title').value.trim();
+        const location = document.getElementById('input-location').value.trim();
+        const phone    = document.getElementById('input-phone').value.trim();
+        const email    = document.getElementById('input-email').value.trim();
+        const facebook = document.getElementById('input-facebook').value.trim();
+        const instagram= document.getElementById('input-instagram').value.trim();
+        const tiktok   = document.getElementById('input-tiktok').value.trim();
+
+        // Update profile display
+        if (name)     { document.getElementById('display-name').textContent     = name;
+                        document.getElementById('display-fullname').textContent  = name; }
+        if (title)      document.getElementById('display-title').textContent     = title;
+        if (location)   document.getElementById('display-location').textContent  = location;
+        if (phone)      document.getElementById('display-phone').textContent     = phone;
+        if (email)      document.getElementById('display-email').textContent     = email;
+        if (facebook)   document.getElementById('display-facebook').textContent  = facebook;
+        if (instagram)  document.getElementById('display-instagram').textContent = instagram;
+        if (tiktok)     document.getElementById('display-tiktok').textContent    = tiktok;
+
+        closeModal();
+        showToast();
+      }
+
+      function showToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2800);
+      }
+    </script>
+
+    <!-- Falling Hearts Canvas -->
+    <canvas id="hearts-canvas"></canvas>
+    <script>
+      const canvas = document.getElementById('hearts-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const hearts = [];
+      const HEART_COUNT = 28;
+
+      function createHeart() {
+        return {
+          x: Math.random() * canvas.width,
+          y: -20,
+          size: Math.random() * 14 + 8,
+          speed: Math.random() * 1.2 + 0.4,
+          opacity: Math.random() * 0.45 + 0.1,
+          drift: (Math.random() - 0.5) * 0.6,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: Math.random() * 0.03 + 0.01,
+        };
+      }
+
+      for (let i = 0; i < HEART_COUNT; i++) {
+        const h = createHeart();
+        h.y = Math.random() * window.innerHeight;
+        hearts.push(h);
+      }
+
+      function drawHeart(x, y, size, opacity) {
+        ctx.save();
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = '#e63950';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x, y - size * 0.3, x - size * 0.5, y - size * 0.8, x - size * 0.5, y - size * 0.5);
+        ctx.bezierCurveTo(x - size * 0.5, y - size * 1.0, x, y - size * 0.9, x, y - size * 0.6);
+        ctx.bezierCurveTo(x, y - size * 0.9, x + size * 0.5, y - size * 1.0, x + size * 0.5, y - size * 0.5);
+        ctx.bezierCurveTo(x + size * 0.5, y - size * 0.8, x, y - size * 0.3, x, y);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hearts.forEach(h => {
+          h.wobble += h.wobbleSpeed;
+          h.x += h.drift + Math.sin(h.wobble) * 0.5;
+          h.y += h.speed;
+          drawHeart(h.x, h.y, h.size, h.opacity);
+          if (h.y > canvas.height + 20) {
+            Object.assign(h, createHeart());
+          }
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    </script>
+
+</body>
+</html>
